@@ -9,65 +9,57 @@
 
 **Stop waiting for 500GB backups. Start coding with realistic, relational data in seconds.**
 
-[**Installation**](#installation) • [**Quick Start**](#quick-start) • [**How It Works**](#how-it-works) • [**Documentation**](https://kopidev.com/docs)
+[**Installation**](#installation) • [**Quick Start**](#quick-start) • [**How It Works**](#how-it-works) • [**Community vs. Pro**](#community-vs-pro) • [**Documentation**](https://kopidev.com/docs)
 
 </div>
 
 ---
 
----
-
-### 🚀 Upgrade to Pro, Team, or Enterprise
-Looking for **Decaf Mode** (in-flight PII masking), deterministic test seeding, team license management, or on-device local AI data generation?  
-Check out **[Kopi Pro, Team & Enterprise](https://kopidev.com)**.
-
----
-
 ## What is Kopi?
 
-Kopi is a cross-platform CLI tool that solves the database bloat problem in local development.
+Kopi is a cross-platform **.NET 8** CLI tool that solves the database bloat problem in local development.
 
 Instead of restoring a massive production backup just to build or test a feature, Kopi creates a **surgical slice** of your database. You specify the target tables you need (e.g., `Users`, `Orders`), and Kopi automatically:
 
-1. **Spins up** an ephemeral, local Docker container (SQL Server, PostgreSQL).
-2. **Replicates** the target schema structure (tables, constraints, views, stored procedures).
-3. **Traverses** the foreign key dependency graph via topological sort.
-4. **Generates** realistic, referentially intact synthetic data for that exact slice.
+1. **Inspects** your source database schema in strict read-only (`SELECT`-only) mode.
+2. **Spins up** an ephemeral local Docker container (SQL Server or PostgreSQL).
+3. **Replicates** the target schema structure (tables, constraints, views, stored procedures).
+4. **Traverses** the foreign-key dependency graph via topological sort and seeds realistic, referentially intact synthetic data.
 
-The result is a lightweight, 50MB database that behaves like production and spins up in seconds.
+The result is a lightweight, disposable local database that behaves like production and spins up in seconds.
 
 ## Features
 
-* **⚡ Blazing Fast:** Go from zero to an active, seeded database in under 10 seconds.
-* **🧠 Relational Intelligence:** Automatically resolves foreign keys and seeds required upstream parent records first.
-* **🧬 Schema Fidelity:** Accurately replicates constraints, indexes, views, functions, and stored procedures.
-* **🎲 Contextual Generation:** Uses heuristic matchers (Email, Name, Address, Phone) to generate realistic mock data instead of random strings.
-* **🐳 Docker Native:** Keeps your workstation clean without installing local database server engines.
+* **⚡ Fast Local Provisioning:** Goes from zero to an active, seeded database in as little as ~9 seconds (depending on schema size and local Docker image cache).
+* **🔒 Read-Only by Design:** Only ever executes `SELECT` statements against your source database, keeping production untouched.
+* **🧠 Relational Intelligence:** Automatically resolves foreign keys and seeds required upstream parent records in valid dependency order.
+* **🧬 Schema Fidelity:** Replicates constraints, indexes, views, functions, and stored procedures.
+* **🎲 Contextual Generation:** Uses heuristic matchers via **Bogus** (email, name, address, phone) to generate realistic mock data instead of random strings.
+* **🐳 Docker Native:** Runs in ephemeral local containers so you don't need database server engines installed on your workstation.
 * **💻 Cross-Platform:** Native support for Windows, macOS (Apple Silicon & Intel), and Linux.
 
-## Feature Matrix
+## Community vs. Pro
 
-| Feature | Community (Free) | Pro | Team | Enterprise |
-| :--- | :---: | :---: | :---: | :---: |
-| **SQL Server & PostgreSQL** | ✅ | ✅ | ✅ | ✅ |
-| **Docker Container Orchestration** | ✅ | ✅ | ✅ | ✅ |
-| **Schema Reverse-Engineering** | ✅ | ✅ | ✅ | ✅ |
-| **Basic Synthetic Data Generation** | ✅ | ✅ | ✅ | ✅ |
-| **Decaf Mode (In-Flight PII Masking)** | ❌ | ✅ | ✅ | ✅ |
-| **Deterministic Test Seeding** | ❌ | ✅ | ✅ | ✅ |
-| **Composite FK & Constraint Resolution** | ❌ | ✅ | ✅ | ✅ |
-| **Team Dashboard & License Management** | ❌ | ❌ | ✅ | ✅ |
-| **Local AI / NPU Generation (BYOM)** | ❌ | ❌ | ❌ | ✅ |
-| **SSO / SAML & Custom SLA** | ❌ | ❌ | ❌ | ✅ |
+| Feature | Community (Free) | Kopi Pro |
+| :--- | :---: | :---: |
+| **SQL Server & PostgreSQL** | ✅ | ✅ |
+| **Docker Container Orchestration** | ✅ | ✅ |
+| **Schema Reverse-Engineering** | ✅ | ✅ |
+| **Rule-Based Synthetic Data (Bogus)** | ✅ | ✅ |
+| **Decaf Mode (In-Flight PII Masking)** | ❌ | ✅ |
+| **Zero-Trust Local AI Generation (coming soon)** | ❌ | 🚧 |
+| **Deterministic Test Seeding** | ❌ | ✅ |
+| **Composite FK & Constraint Resolution** | ❌ | ✅ |
+| **Unlimited CI/CD Pipeline Runners** | ❌ | ✅ |
+| **Standard Email Support** | ❌ | ✅ |
 
+## Preview: Local AI Orchestration (In Development)
 
-## Enterprise Preview: AI Orchestration
-
-Watch how Kopi uses Microsoft Semantic Kernel and local GGUF models to generate safe, deterministic synthetic data from a live database schema:
+A work-in-progress preview of integrating Microsoft Semantic Kernel and LLamaSharp to run local, offline GGUF models for context-aware synthetic data generation—keeping database schemas off external cloud APIs:
 
 https://github.com/user-attachments/assets/acea1601-ce10-4ce0-b600-43b7032c8071
 
-
+_Note: This demo was running entirely on the CPU of an Intel Core i7-12600 with 16GB RAM._
 
 ## Installation
 
@@ -150,7 +142,7 @@ xattr -d com.apple.quarantine Kopi
    }
    ```
 
-   *Note: The `adminPassword` field is optional. If omitted, Kopi will use the default `SuperSecretPassword123!`.*
+   *Note: The `adminPassword` field is optional. If omitted, Kopi will use the default `SuperSecretPassword123!` for local, ephemeral development containers only!*
 
 3. **Run Kopi:** Open your terminal and run:
 
@@ -164,6 +156,13 @@ xattr -d com.apple.quarantine Kopi
    kopi up -c "./path/to/my-config.json" -p "MySecurePassword!"
    ```
 
+5. **Tear it down when you're done:** To stop and remove the local container, run:
+
+   ```sh
+   kopi down
+   ```
+   _Note: Running `kopi up` again will automatically tear down any existing container before starting a new one._
+
 ## How It Works
 
 Kopi builds an in-memory directed acyclic graph (DAG) of your schema and performs a topological sort on foreign key constraints.
@@ -172,14 +171,14 @@ When you request a slice for `SalesOrderDetail`, Kopi detects the upstream depen
 
 ## Issues & Feedback
 
-Because Kopi is in active early development, **we are not currently accepting external pull requests**.
+Kopi is an independent side project in active early development, so external pull requests are not currently open.
 
-However, bug reports and feature requests are very welcome! If you run into an issue, notice an unsupported schema pattern, or have an idea for a new generator matcher:
+Bug reports, unsupported schema patterns, and feature ideas are very welcome:
 
 1. Check existing [GitHub Issues](https://github.com/heymickdoc/kopi/issues) to see if it has already been reported.
 2. Open a new issue with a minimal reproduction or sample schema.
 
-**NOTE: Due to low-effort AI slop, pull requests submitted without prior discussion will be closed without review.**
+_Please open an issue to discuss changes first—unsolicited pull requests may be closed without review._
 
 ## License
 
